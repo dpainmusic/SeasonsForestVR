@@ -1,0 +1,11 @@
+{
+  "name": "drumsplit-host",
+  "version": "0.1.0",
+  "description": "Node for Max host that runs the drumsplit Python engine and feeds results back into the DrumSplitter Max for Live device.",
+  "main": "drumsplit.host.js",
+  "private": true,
+  "scripts": {
+    "check": "node --check drumsplit.host.js"
+  },
+  "dependencies": {}
+}

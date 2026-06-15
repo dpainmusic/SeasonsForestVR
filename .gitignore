@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+
+# Engine output / scratch audio
+out/
+*.wav.asd
+
+# Node for Max
+device/node/node_modules/
+
+# OS / editor
+.DS_Store
+*.swp
+
+# Max
+*.maxhelp.tmp

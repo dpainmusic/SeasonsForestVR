@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drumsplit"
+version = "0.1.0"
+description = "Split a drum loop into individual drums (kick/snare/hi-hat/toms/cymbals) and a reconstructed MIDI groove."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Dustin Painter" }]
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.9",
+    "mido>=1.2",
+]
+
+[project.optional-dependencies]
+# Neural separation backends.  The DSP backend needs none of these.
+neural = [
+    "torch>=2.0",
+]
+demucs = [
+    "torch>=2.0",
+    "demucs>=4.0",
+]
+dev = [
+    "pytest>=7.0",
+]
+
+[project.scripts]
+drumsplit = "drumsplit.cli:main"
+
+[tool.setuptools]
+packages = ["drumsplit"]
