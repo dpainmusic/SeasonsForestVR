@@ -1,0 +1,16 @@
+{
+  "name": "drumsplit-extension",
+  "version": "0.1.0",
+  "description": "Ableton Live Extension front-end for DrumSplitter: split a drum loop into individual drums and a reconstructed groove clip.",
+  "type": "module",
+  "main": "src/index.js",
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "check": "node --check src/index.js && node --check src/engine.js && node --check src/groove.js && node --check src/live-adapter.js",
+    "test": "node test/run.mjs"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,21 @@
+{
+  "_comment": "BEST-GUESS Ableton Extensions manifest. The real schema ships with the Extensions SDK (Live 12.4.5+ Suite beta) -- replace this with the documented format once you have access. Fields below reflect the publicly described model (commands on right-click context menus).",
+
+  "name": "drumsplit",
+  "displayName": "Drum Splitter",
+  "version": "0.1.0",
+  "description": "Split a drum loop into individual drums (kick/snare/hi-hat/toms/cymbals) and a reconstructed MIDI groove.",
+  "author": "Dustin Painter",
+  "main": "src/index.js",
+  "minLiveVersion": "12.4.5",
+
+  "contributes": {
+    "commands": [
+      {
+        "id": "drumsplit.split",
+        "title": "Split Drums",
+        "contexts": ["audioClip", "browserFile"]
+      }
+    ]
+  }
+}

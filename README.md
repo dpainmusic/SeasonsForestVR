@@ -19,6 +19,7 @@ There are two pieces:
 |-------|-----------|--------|
 | **`engine/`** | A Python engine that does the actual separation, onset detection, one-shot extraction and MIDI reconstruction. | Implemented & unit-tested. |
 | **`device/`** | The Max for Live device: drop a loop, hit **Separate**, and it loads each drum onto a pad and writes the groove as a clip. | Patch + Node/JS glue provided; assemble & verify in Live (see [`device/README.md`](device/README.md)). |
+| **`extension/`** | An [Ableton Live Extension](https://www.ableton.com/en/live/extensions/) front-end (Live 12.4.5+ Suite, Node.js): right-click a loop → **Split Drums**. | Scaffold — framework-independent core tested; SDK bindings stubbed pending beta access (see [`extension/README.md`](extension/README.md)). |
 
 > **Why two pieces?** AI source separation can't run natively inside Max for
 > Live, so the heavy lifting lives in a Python engine the device drives via
