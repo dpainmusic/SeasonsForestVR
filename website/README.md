@@ -1,8 +1,10 @@
-# Music Production Technology — Program Website
+# Music Production Technology — Virginia State University
 
-A static, no-build marketing/admissions site for a Music Production
-Technology program: hero, program overview, curriculum, studio/gear,
-faculty, outcomes, admissions/pricing, FAQ, and a working contact form.
+A static, no-build site for VSU's BA in Music, Concentration in Music
+Production Technology: program overview, curriculum, certifications,
+Trojan Soundworks (the student-run label), careers, faculty/advising
+contacts, FAQ, and a working contact form. Content is sourced from the
+MPT Student Welcome Packet.
 
 ## Structure
 
@@ -12,22 +14,24 @@ website/
 ├── thank-you.html     # Netlify Forms success redirect
 ├── css/style.css
 ├── js/main.js         # mobile nav + hero waveform animation
+├── images/trojan-soundworks-logo.png
 └── netlify.toml
 ```
 
-## Customize before launch
+## Known placeholders / things to verify before launch
 
-Everything is placeholder content — search `index.html` for these and
-replace with real info:
-
-- Program name, tagline, and stats in the `.hero` section
-- Curriculum terms/weeks under `#curriculum`
-- Faculty names/bios under `#faculty`
-- Testimonials and outcome stats under `#outcomes`
-- Tuition figure and schedule under `#admissions` / `.pricing-card`
-- Email, phone, and address under `#contact` (`.contact-details`)
-- Colors/fonts: CSS variables at the top of `css/style.css` (`--accent`,
-  `--accent-2`, `--font-display`, `--font-body`)
+- **Apply/Request Info CTAs** currently point to the on-page contact
+  form, not VSU's official undergraduate admissions/apply URL — swap in
+  the real link once you have it.
+- Course numbers, credit totals, and certification details marked
+  `▸ VERIFY` in the welcome packet (e.g. semester 4 credit total, Studio
+  Seminar course numbers, exact software versions, Dante exam fees)
+  should be confirmed before this goes fully public.
+- Colors are pulled from the Trojan Soundworks logo (`--accent` crimson,
+  `--accent-2` gold in `css/style.css`) — swap for VSU's official brand
+  colors if they differ.
+- Faculty contact info (offices, emails, phones) is reproduced from the
+  welcome packet; update if anything has changed since it was written.
 
 ## Contact form (Netlify Forms)
 

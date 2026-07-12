@@ -9,9 +9,9 @@
   --panel-border: #23262f;
   --text: #f2f1ec;
   --text-dim: #a7a9b4;
-  --accent: #ff5a3c;
-  --accent-2: #4fd1c5;
-  --accent-soft: rgba(255, 90, 60, 0.14);
+  --accent: #b3202d;
+  --accent-2: #c9a227;
+  --accent-soft: rgba(179, 32, 45, 0.16);
   --radius: 14px;
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
@@ -126,11 +126,9 @@ ul { padding-left: 1.1em; }
   flex-shrink: 0;
 }
 
-.brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+.brand-logo {
+  width: 40px;
+  height: auto;
   flex-shrink: 0;
 }
 
@@ -318,6 +316,65 @@ ul { padding-left: 1.1em; }
 .term-body li { color: var(--text-dim); font-size: 0.92rem; margin-bottom: 6px; }
 
 .curriculum-cta { margin-top: 36px; }
+
+/* ---------- Pill grid (elective courses) ---------- */
+.pill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pill {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  border-radius: 999px;
+}
+
+/* ---------- Trojan Soundworks label section ---------- */
+.label-visual {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 36px;
+  text-align: center;
+}
+.label-logo {
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 32px;
+  display: block;
+}
+.label-depts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  text-align: left;
+}
+.label-dept {
+  border-top: 2px solid var(--accent);
+  padding-top: 10px;
+}
+.label-dept h4 {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  margin: 0 0 4px;
+  color: var(--text);
+}
+.label-dept p {
+  font-size: 0.82rem;
+  margin: 0;
+  color: var(--text-dim);
+}
+
+.careers-grid .card { padding: 24px; }
+.careers-grid .card h3 { font-size: 1rem; margin-bottom: 8px; }
+.careers-grid .card p { font-size: 0.88rem; }
+
+.faculty-card a { color: var(--accent-2); text-decoration: none; }
+.faculty-card a:hover { text-decoration: underline; }
 
 /* ---------- Two-col / studio ---------- */
 .two-col {
@@ -564,7 +621,7 @@ ul { padding-left: 1.1em; }
   .nav { display: none; }
   .nav-toggle { display: flex; }
   .two-col { grid-template-columns: 1fr; }
-  .grid-3, .curriculum, .testimonials, .stat-row { grid-template-columns: 1fr; }
+  .grid-3, .curriculum, .testimonials, .stat-row, .label-depts { grid-template-columns: 1fr; }
   .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

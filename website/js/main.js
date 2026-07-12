@@ -54,8 +54,8 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
       const y = height - h;
       const hueMix = i / bars;
       ctx.fillStyle = hueMix > 0.5
-        ? `rgba(255, 90, 60, ${0.15 + amp * 0.25})`
-        : `rgba(79, 209, 197, ${0.15 + amp * 0.25})`;
+        ? `rgba(179, 32, 45, ${0.2 + amp * 0.3})`
+        : `rgba(201, 162, 39, ${0.15 + amp * 0.25})`;
       ctx.fillRect(x, y, barWidth * 0.6, h);
     }
     if (!prefersReducedMotion) {
