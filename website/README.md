@@ -27,9 +27,12 @@ website/
   `▸ VERIFY` in the welcome packet (e.g. semester 4 credit total, Studio
   Seminar course numbers, exact software versions, Dante exam fees)
   should be confirmed before this goes fully public.
-- Colors are pulled from the Trojan Soundworks logo (`--accent` crimson,
-  `--accent-2` gold in `css/style.css`) — swap for VSU's official brand
-  colors if they differ.
+- Colors now match VSU's official brand palette (pulled from the
+  [Directors Institute site](https://vsu-directors-institute.netlify.app/)):
+  true VSU orange is `#E87722` (used as-is for `--accent`). True VSU blue
+  is `#0047BA`; `--accent-2` uses a lightened `#3b82f6` instead, since the
+  true navy fails contrast as text/icon color on this site's dark
+  background — swap back to `#0047BA` for any use against a light panel.
 - Faculty contact info (offices, emails, phones) is reproduced from the
   welcome packet; update if anything has changed since it was written.
 
