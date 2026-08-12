@@ -22,3 +22,9 @@ device/node/node_modules/
 
 # Max
 *.maxhelp.tmp
+
+# Plugin build artefacts (JUCE / CMake)
+plugin/build/
+*.vst3
+*.component
+*.so

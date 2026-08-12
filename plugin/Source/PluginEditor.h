@@ -1,0 +1,40 @@
+#pragma once
+
+#include "PluginProcessor.h"
+
+//==============================================================================
+class ForestUtilityAudioProcessorEditor : public juce::AudioProcessorEditor
+{
+public:
+    explicit ForestUtilityAudioProcessorEditor (ForestUtilityAudioProcessor&);
+    ~ForestUtilityAudioProcessorEditor() override = default;
+
+    void paint (juce::Graphics&) override;
+    void resized() override;
+
+private:
+    using APVTS = juce::AudioProcessorValueTreeState;
+
+    // A rotary slider with a caption underneath, wired to a parameter.
+    struct Knob
+    {
+        juce::Slider slider;
+        juce::Label  label;
+        std::unique_ptr<APVTS::SliderAttachment> attachment;
+    };
+
+    void addKnob (Knob& k, const juce::String& paramID, const juce::String& text);
+
+    ForestUtilityAudioProcessor& proc;
+
+    Knob inGain, outGain, hp, lp, width, bassFreq;
+
+    juce::ToggleButton bassMonoBtn { "Mono Maker" }, monoBtn { "Fold to Mono" };
+    std::unique_ptr<APVTS::ButtonAttachment> bassMonoAtt, monoAtt;
+
+    juce::ComboBox modeBox;
+    juce::Label    modeLabel;
+    std::unique_ptr<APVTS::ComboBoxAttachment> modeAtt;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ForestUtilityAudioProcessorEditor)
+};
