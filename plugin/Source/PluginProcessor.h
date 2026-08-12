@@ -89,7 +89,7 @@ private:
     TPTSVF hpL, hpR, lpL, lpR, sideHP;
 
     // Smoothed continuous parameters to avoid zipper noise.
-    juce::SmoothedValue<float> inGainSm, outGainSm, widthSm;
+    juce::SmoothedValue<float> inGainSm, outGainSm, widthSm, panSm;
 
     double sr = 44100.0;
 

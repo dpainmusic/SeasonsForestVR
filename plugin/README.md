@@ -15,6 +15,8 @@ compatibility on any track.
 | **Input Gain** | −60 … +24 dB, applied before everything else. |
 | **High-Pass / Low-Pass** | 2nd-order Butterworth (TPT state-variable) filters. Each has an *Off* position at the end of its range. |
 | **Width** | 0 – 200 % stereo width via Mid/Side. 0 % = mono, 100 % = unchanged, 200 % = doubled Side. |
+| **Pan** | Balance control (100 L … C … 100 R). Linear taper — attenuates the opposite side, like a mixer balance knob. |
+| **Invert L / Invert R** | Per-channel polarity (phase) inversion, applied at the input. Flip one side to fix a mis-wired stereo pair or cancel correlated content. |
 | **Mono Maker** | Sums everything **below** the chosen frequency (20–500 Hz) to mono by high-passing the Side channel — keeps bass phase-coherent while the highs stay wide. On/off + frequency. |
 | **Fold to Mono** | One click collapses the signal to mono (Side = 0). |
 | **Mode (M/S)** | Monitor / channel selector: **Stereo · Mid · Side · Left · Right · Swap L/R**. Solo the Mid or Side to check your image. |
@@ -25,15 +27,15 @@ State is saved/restored with the host session, and all controls are automatable.
 ### Signal flow
 
 ```
-in → Input Gain → HP → LP → [M/S encode]
-                                 │
-                     Mono Maker (HP the Side)
-                                 │
-                          Width (scale Side)
-                                 │
-                        Fold-to-Mono (Side = 0)
-                                 │
-                          [M/S decode] → Mode → Output Gain → out
+in → Input Gain → Polarity (Invert L/R) → HP → LP → [M/S encode]
+                                                          │
+                                              Mono Maker (HP the Side)
+                                                          │
+                                                   Width (scale Side)
+                                                          │
+                                                 Fold-to-Mono (Side = 0)
+                                                          │
+                            [M/S decode] → Mode → Pan → Output Gain → out
 ```
 
 ## Build

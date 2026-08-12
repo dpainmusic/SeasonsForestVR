@@ -27,10 +27,11 @@ private:
 
     ForestUtilityAudioProcessor& proc;
 
-    Knob inGain, outGain, hp, lp, width, bassFreq;
+    Knob inGain, outGain, hp, lp, width, pan, bassFreq;
 
-    juce::ToggleButton bassMonoBtn { "Mono Maker" }, monoBtn { "Fold to Mono" };
-    std::unique_ptr<APVTS::ButtonAttachment> bassMonoAtt, monoAtt;
+    juce::ToggleButton bassMonoBtn { "Mono Maker" }, monoBtn { "Fold to Mono" },
+                       invLBtn { "Invert L" }, invRBtn { "Invert R" };
+    std::unique_ptr<APVTS::ButtonAttachment> bassMonoAtt, monoAtt, invLAtt, invRAtt;
 
     juce::ComboBox modeBox;
     juce::Label    modeLabel;

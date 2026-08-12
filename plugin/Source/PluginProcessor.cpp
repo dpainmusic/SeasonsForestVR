@@ -9,6 +9,9 @@ namespace pid
     static constexpr auto hpFreq    = "hpFreq";
     static constexpr auto lpFreq    = "lpFreq";
     static constexpr auto width     = "width";
+    static constexpr auto pan       = "pan";
+    static constexpr auto invL      = "invL";
+    static constexpr auto invR      = "invR";
     static constexpr auto bassMono  = "bassMono";
     static constexpr auto bassFreq  = "bassFreq";
     static constexpr auto mono      = "mono";
@@ -64,6 +67,18 @@ ForestUtilityAudioProcessor::createLayout()
         Att().withStringFromValueFunction ([] (float v, int)
             { return juce::String (juce::roundToInt (v)) + " %"; })));
 
+    layout.add (std::make_unique<P> (juce::ParameterID { pid::pan, 1 }, "Pan",
+        juce::NormalisableRange<float> (-100.0f, 100.0f, 0.1f), 0.0f,
+        Att().withStringFromValueFunction ([] (float v, int)
+        {
+            const int a = juce::roundToInt (std::abs (v));
+            if (a == 0) return juce::String ("C");
+            return juce::String (a) + (v < 0.0f ? " L" : " R");
+        })));
+
+    layout.add (std::make_unique<B> (juce::ParameterID { pid::invL, 1 }, "Invert L", false));
+    layout.add (std::make_unique<B> (juce::ParameterID { pid::invR, 1 }, "Invert R", false));
+
     layout.add (std::make_unique<B> (juce::ParameterID { pid::bassMono, 1 }, "Mono Maker", false));
 
     juce::NormalisableRange<float> bassRange (20.0f, 500.0f, 0.0f, 0.5f);
@@ -90,6 +105,7 @@ void ForestUtilityAudioProcessor::prepareToPlay (double sampleRate, int samplesP
     inGainSm .reset (sampleRate, ramp);
     outGainSm.reset (sampleRate, ramp);
     widthSm  .reset (sampleRate, ramp);
+    panSm    .reset (sampleRate, ramp);
     juce::ignoreUnused (samplesPerBlock);
 }
 
@@ -117,6 +133,9 @@ void ForestUtilityAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     const float hpHz    = apvts.getRawParameterValue (pid::hpFreq)->load();
     const float lpHz    = apvts.getRawParameterValue (pid::lpFreq)->load();
     const float widthPc = apvts.getRawParameterValue (pid::width)->load();
+    const float panPc   = apvts.getRawParameterValue (pid::pan)->load();
+    const bool  invLeft = apvts.getRawParameterValue (pid::invL)->load() > 0.5f;
+    const bool  invRight= apvts.getRawParameterValue (pid::invR)->load() > 0.5f;
     const bool  bassOn  = apvts.getRawParameterValue (pid::bassMono)->load() > 0.5f;
     const float bassHz  = apvts.getRawParameterValue (pid::bassFreq)->load();
     const bool  foldMono= apvts.getRawParameterValue (pid::mono)->load() > 0.5f;
@@ -125,6 +144,10 @@ void ForestUtilityAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     inGainSm .setTargetValue (juce::Decibels::decibelsToGain (inDb));
     outGainSm.setTargetValue (juce::Decibels::decibelsToGain (outDb));
     widthSm  .setTargetValue (widthPc * 0.01f);
+    panSm    .setTargetValue (panPc  * 0.01f); // -1 = hard left, +1 = hard right
+
+    const float polL = invLeft  ? -1.0f : 1.0f;
+    const float polR = invRight ? -1.0f : 1.0f;
 
     const bool hpActive = hpHz > 20.5f;
     const bool lpActive = lpHz < 19900.0f;
@@ -138,8 +161,8 @@ void ForestUtilityAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     for (int n = 0; n < numSamp; ++n)
     {
         const float g = inGainSm.getNextValue();
-        float l = L[n] * g;
-        float r = (R != nullptr ? R[n] : l) * g;
+        float l = L[n] * g * polL;
+        float r = (R != nullptr ? R[n] : L[n]) * g * polR;
 
         // ---- filters (per channel) -----------------------------------------
         if (hpActive) { l = hpL.process (l).hp; r = hpR.process (r).hp; }
@@ -173,6 +196,11 @@ void ForestUtilityAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
             case Swap:      std::swap (outL, outR);     break;
             case Stereo:    default:                    break;
         }
+
+        // ---- pan / balance: linear taper, attenuate the opposite side ------
+        const float pan = panSm.getNextValue();
+        if (pan > 0.0f)      outL *= (1.0f - pan);   // pan right -> lower left
+        else if (pan < 0.0f) outR *= (1.0f + pan);   // pan left  -> lower right
 
         const float og = outGainSm.getNextValue();
         L[n] = outL * og;

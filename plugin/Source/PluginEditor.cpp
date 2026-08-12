@@ -19,6 +19,7 @@ ForestUtilityAudioProcessorEditor::ForestUtilityAudioProcessorEditor (
     addKnob (hp,       "hpFreq",   "High-Pass");
     addKnob (lp,       "lpFreq",   "Low-Pass");
     addKnob (width,    "width",    "Width");
+    addKnob (pan,      "pan",      "Pan");
     addKnob (bassFreq, "bassFreq", "Mono Below");
     addKnob (outGain,  "outGain",  "Output");
 
@@ -31,8 +32,12 @@ ForestUtilityAudioProcessorEditor::ForestUtilityAudioProcessorEditor (
     };
     styleToggle (bassMonoBtn);
     styleToggle (monoBtn);
+    styleToggle (invLBtn);
+    styleToggle (invRBtn);
     bassMonoAtt = std::make_unique<APVTS::ButtonAttachment> (proc.apvts, "bassMono", bassMonoBtn);
     monoAtt     = std::make_unique<APVTS::ButtonAttachment> (proc.apvts, "mono",     monoBtn);
+    invLAtt     = std::make_unique<APVTS::ButtonAttachment> (proc.apvts, "invL",     invLBtn);
+    invRAtt     = std::make_unique<APVTS::ButtonAttachment> (proc.apvts, "invR",     invRBtn);
 
     modeBox.addItemList ({ "Stereo", "Mid", "Side", "Left", "Right", "Swap L/R" }, 1);
     modeBox.setColour (juce::ComboBox::backgroundColourId, colours::panel);
@@ -46,9 +51,9 @@ ForestUtilityAudioProcessorEditor::ForestUtilityAudioProcessorEditor (
     modeLabel.setColour (juce::Label::textColourId, colours::dim);
     addAndMakeVisible (modeLabel);
 
-    setSize (620, 320);
+    setSize (740, 340);
     setResizable (true, true);
-    setResizeLimits (520, 280, 1000, 520);
+    setResizeLimits (600, 300, 1100, 560);
 }
 
 void ForestUtilityAudioProcessorEditor::addKnob (Knob& k, const juce::String& paramID,
@@ -95,9 +100,9 @@ void ForestUtilityAudioProcessorEditor::resized()
     area.removeFromTop (44);          // header
     area.reduce (12, 12);
 
-    // --- top row: six knobs -------------------------------------------------
-    auto knobRow = area.removeFromTop (juce::jmax (150, area.getHeight() - 70));
-    Knob* knobs[] = { &inGain, &hp, &lp, &width, &bassFreq, &outGain };
+    // --- top row: seven knobs -----------------------------------------------
+    auto knobRow = area.removeFromTop (juce::jmax (150, area.getHeight() - 84));
+    Knob* knobs[] = { &inGain, &hp, &lp, &width, &pan, &bassFreq, &outGain };
     const int n  = (int) std::size (knobs);
     const int cw = knobRow.getWidth() / n;
 
@@ -110,13 +115,17 @@ void ForestUtilityAudioProcessorEditor::resized()
 
     area.removeFromTop (10);
 
-    // --- bottom row: toggles + mode -----------------------------------------
-    auto bottom = area;
-    const int third = bottom.getWidth() / 3;
-    bassMonoBtn.setBounds (bottom.removeFromLeft (third).withSizeKeepingCentre (140, 24));
-    monoBtn    .setBounds (bottom.removeFromLeft (third).withSizeKeepingCentre (140, 24));
-
-    auto modeCell = bottom;
+    // --- bottom: 2x2 toggle grid on the left, Mode on the right -------------
+    auto bottom  = area;
+    auto modeCell = bottom.removeFromRight (juce::jmax (180, bottom.getWidth() / 4));
     modeLabel.setBounds (modeCell.removeFromTop (16));
     modeBox.setBounds (modeCell.withSizeKeepingCentre (juce::jmin (180, modeCell.getWidth()), 26));
+
+    auto rowTop = bottom.removeFromTop (bottom.getHeight() / 2);
+    auto rowBot = bottom;
+    const int hw = rowTop.getWidth() / 2;
+    bassMonoBtn.setBounds (rowTop.removeFromLeft (hw).withSizeKeepingCentre (140, 22));
+    invLBtn    .setBounds (rowTop.withSizeKeepingCentre (140, 22));
+    monoBtn    .setBounds (rowBot.removeFromLeft (hw).withSizeKeepingCentre (140, 22));
+    invRBtn    .setBounds (rowBot.withSizeKeepingCentre (140, 22));
 }
