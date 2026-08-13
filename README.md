@@ -20,7 +20,7 @@ There are two pieces:
 | **`engine/`** | A Python engine that does the actual separation, onset detection, one-shot extraction and MIDI reconstruction. | Implemented & unit-tested. |
 | **`device/`** | The Max for Live device: drop a loop, hit **Separate**, and it loads each drum onto a pad and writes the groove as a clip. | Patch + Node/JS glue provided; assemble & verify in Live (see [`device/README.md`](device/README.md)). |
 | **`extension/`** | An [Ableton Live Extension](https://www.ableton.com/en/live/extensions/) front-end (Live 12.4.5+ Suite, Node.js): right-click a loop → **Split Drums**. | Scaffold — framework-independent core tested; SDK bindings stubbed pending beta access (see [`extension/README.md`](extension/README.md)). |
-| **`plugin/`** | **Forest Utility** — a real-time AU/VST3 stereo-utility plugin (JUCE): input/output gain, HP/LP filters, stereo width, pan, per-channel polarity invert, a mono maker, M/S monitor modes and fold-to-mono. | Implemented; VST3 build verified. Compiles to AU + VST3 + Standalone (see [`plugin/README.md`](plugin/README.md)). |
+| **`plugin/`** | **Forest Utility** — a real-time AU/VST3 stereo-utility plugin (JUCE): input/output gain, HP/LP filters, stereo width, pan, per-channel polarity invert, a mono maker, M/S monitor modes, fold-to-mono, dry/wet mix, and L/R + phase-correlation metering. | Implemented; VST3 build verified. Compiles to AU + VST3 + Standalone (see [`plugin/README.md`](plugin/README.md)). |
 
 > **Why two pieces?** AI source separation can't run natively inside Max for
 > Live, so the heavy lifting lives in a Python engine the device drives via

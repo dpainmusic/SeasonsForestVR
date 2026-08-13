@@ -20,9 +20,21 @@ compatibility on any track.
 | **Mono Maker** | Sums everything **below** the chosen frequency (20–500 Hz) to mono by high-passing the Side channel — keeps bass phase-coherent while the highs stay wide. On/off + frequency. |
 | **Fold to Mono** | One click collapses the signal to mono (Side = 0). |
 | **Mode (M/S)** | Monitor / channel selector: **Stereo · Mid · Side · Left · Right · Swap L/R**. Solo the Mid or Side to check your image. |
+| **Mix** | Dry/wet blend (0–100 %). Dry = the untouched input, so it doubles as a parallel-processing control. |
 | **Output Gain** | −60 … +24 dB, applied last. |
 
 State is saved/restored with the host session, and all controls are automatable.
+
+### Metering
+
+Between the knobs and the switches is a live meter strip:
+
+- **L / R peak meters** — output peak level with fast-attack / slow-release
+  ballistics, green up to −12 dB, amber to −3 dB, red near clipping.
+- **Correlation meter** (⌀) — the phase relationship between the channels:
+  **+1** = mono / perfectly in phase, **0** = wide / uncorrelated, **−1** =
+  anti-phase (will cancel in mono). Watch this while using Width and the Mono
+  Maker to keep the mix mono-compatible.
 
 ### Signal flow
 
@@ -35,8 +47,10 @@ in → Input Gain → Polarity (Invert L/R) → HP → LP → [M/S encode]
                                                           │
                                                  Fold-to-Mono (Side = 0)
                                                           │
-                            [M/S decode] → Mode → Pan → Output Gain → out
+                            [M/S decode] → Mode → Pan → Output Gain → Mix (dry/wet) → out
 ```
+
+Meters read the final output (post-mix), so they show exactly what leaves the plugin.
 
 ## Build
 

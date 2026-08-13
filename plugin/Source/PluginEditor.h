@@ -25,9 +25,25 @@ private:
 
     void addKnob (Knob& k, const juce::String& paramID, const juce::String& text);
 
+    //==========================================================================
+    // Stereo peak meters + a phase-correlation bar, polled from the processor.
+    struct MeterPanel : juce::Component,
+                        private juce::Timer
+    {
+        explicit MeterPanel (ForestUtilityAudioProcessor& p) : proc (p) { startTimerHz (30); }
+        void paint (juce::Graphics&) override;
+
+    private:
+        void timerCallback() override;
+
+        ForestUtilityAudioProcessor& proc;
+        float dispL = 0.0f, dispR = 0.0f, dispCorr = 0.0f; // decayed display values
+    };
+
     ForestUtilityAudioProcessor& proc;
 
-    Knob inGain, outGain, hp, lp, width, pan, bassFreq;
+    Knob inGain, outGain, hp, lp, width, pan, bassFreq, mix;
+    MeterPanel meters { proc };
 
     juce::ToggleButton bassMonoBtn { "Mono Maker" }, monoBtn { "Fold to Mono" },
                        invLBtn { "Invert L" }, invRBtn { "Invert R" };

@@ -16,6 +16,7 @@ namespace pid
     static constexpr auto bassFreq  = "bassFreq";
     static constexpr auto mono      = "mono";
     static constexpr auto mode      = "mode";
+    static constexpr auto mix       = "mix";
 }
 
 //==============================================================================
@@ -92,6 +93,11 @@ ForestUtilityAudioProcessor::createLayout()
     layout.add (std::make_unique<C> (juce::ParameterID { pid::mode, 1 }, "Mode",
         juce::StringArray { "Stereo", "Mid", "Side", "Left", "Right", "Swap L/R" }, 0));
 
+    layout.add (std::make_unique<P> (juce::ParameterID { pid::mix, 1 }, "Mix",
+        juce::NormalisableRange<float> (0.0f, 100.0f, 0.1f), 100.0f,
+        Att().withStringFromValueFunction ([] (float v, int)
+            { return juce::String (juce::roundToInt (v)) + " %"; })));
+
     return layout;
 }
 
@@ -106,6 +112,8 @@ void ForestUtilityAudioProcessor::prepareToPlay (double sampleRate, int samplesP
     outGainSm.reset (sampleRate, ramp);
     widthSm  .reset (sampleRate, ramp);
     panSm    .reset (sampleRate, ramp);
+    mixSm    .reset (sampleRate, ramp);
+    meterL.store (0.0f); meterR.store (0.0f); meterCorr.store (0.0f);
     juce::ignoreUnused (samplesPerBlock);
 }
 
@@ -145,6 +153,7 @@ void ForestUtilityAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     outGainSm.setTargetValue (juce::Decibels::decibelsToGain (outDb));
     widthSm  .setTargetValue (widthPc * 0.01f);
     panSm    .setTargetValue (panPc  * 0.01f); // -1 = hard left, +1 = hard right
+    mixSm    .setTargetValue (apvts.getRawParameterValue (pid::mix)->load() * 0.01f);
 
     const float polL = invLeft  ? -1.0f : 1.0f;
     const float polR = invRight ? -1.0f : 1.0f;
@@ -158,8 +167,16 @@ void ForestUtilityAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     auto* L = buffer.getWritePointer (0);
     auto* R = numCh > 1 ? buffer.getWritePointer (1) : nullptr;
 
+    // Metering accumulators for this block.
+    float peakL = 0.0f, peakR = 0.0f;
+    float sumLR = 0.0f, sumLL = 0.0f, sumRR = 0.0f;
+
     for (int n = 0; n < numSamp; ++n)
     {
+        // Dry signal for the wet/dry blend = the untouched input.
+        const float dryL = L[n];
+        const float dryR = (R != nullptr ? R[n] : L[n]);
+
         const float g = inGainSm.getNextValue();
         float l = L[n] * g * polL;
         float r = (R != nullptr ? R[n] : L[n]) * g * polR;
@@ -203,9 +220,33 @@ void ForestUtilityAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
         else if (pan < 0.0f) outR *= (1.0f + pan);   // pan left  -> lower right
 
         const float og = outGainSm.getNextValue();
-        L[n] = outL * og;
-        if (R != nullptr) R[n] = outR * og;
+        float wetL = outL * og;
+        float wetR = outR * og;
+
+        // ---- wet / dry blend -----------------------------------------------
+        const float m = mixSm.getNextValue();
+        const float finalL = wetL * m + dryL * (1.0f - m);
+        const float finalR = wetR * m + dryR * (1.0f - m);
+
+        L[n] = finalL;
+        if (R != nullptr) R[n] = finalR;
+
+        // ---- metering ------------------------------------------------------
+        peakL = juce::jmax (peakL, std::abs (finalL));
+        peakR = juce::jmax (peakR, std::abs (finalR));
+        sumLR += finalL * finalR;
+        sumLL += finalL * finalL;
+        sumRR += finalR * finalR;
     }
+
+    // Publish meters for the editor. Correlation is the normalised
+    // cross-correlation of L and R over the block: +1 mono/in-phase,
+    // 0 uncorrelated (wide), -1 anti-phase (mono-cancelling).
+    meterL.store (peakL, std::memory_order_relaxed);
+    meterR.store (peakR, std::memory_order_relaxed);
+    const float denom = std::sqrt (sumLL * sumRR);
+    meterCorr.store (denom > 1.0e-9f ? juce::jlimit (-1.0f, 1.0f, sumLR / denom) : 0.0f,
+                     std::memory_order_relaxed);
 }
 
 //==============================================================================

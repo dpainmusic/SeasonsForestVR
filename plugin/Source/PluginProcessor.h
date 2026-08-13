@@ -82,6 +82,12 @@ public:
     // Channel/monitor modes, kept in sync with the "mode" choice parameter.
     enum ChannelMode { Stereo = 0, MidOnly, SideOnly, LeftOnly, RightOnly, Swap };
 
+    // Metering — written on the audio thread, read by the editor's timer.
+    // Peak levels are linear (0..1+); correlation is -1 (out of phase) … +1.
+    float getMeterLeftPeak()  const noexcept { return meterL.load (std::memory_order_relaxed); }
+    float getMeterRightPeak() const noexcept { return meterR.load (std::memory_order_relaxed); }
+    float getCorrelation()    const noexcept { return meterCorr.load (std::memory_order_relaxed); }
+
 private:
     juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
@@ -89,7 +95,9 @@ private:
     TPTSVF hpL, hpR, lpL, lpR, sideHP;
 
     // Smoothed continuous parameters to avoid zipper noise.
-    juce::SmoothedValue<float> inGainSm, outGainSm, widthSm, panSm;
+    juce::SmoothedValue<float> inGainSm, outGainSm, widthSm, panSm, mixSm;
+
+    std::atomic<float> meterL { 0.0f }, meterR { 0.0f }, meterCorr { 0.0f };
 
     double sr = 44100.0;
 
