@@ -28,9 +28,9 @@ endif()
 # The plugin
 # ---------------------------------------------------------------------------
 juce_add_plugin(ForestUtility
-    COMPANY_NAME          "SeasonsForest"
-    BUNDLE_ID             "com.seasonsforest.forestutility"
-    PLUGIN_MANUFACTURER_CODE Sfst
+    COMPANY_NAME          "DustinPainterSound"
+    BUNDLE_ID             "com.dustinpaintersound.forestutility"
+    PLUGIN_MANUFACTURER_CODE Dpsd
     PLUGIN_CODE              Futl
     FORMATS                  AU VST3 Standalone
     PRODUCT_NAME             "Forest Utility"
